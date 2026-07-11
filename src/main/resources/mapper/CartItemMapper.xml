@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.yuanhaoran.mapper.CartItemMapper" >
+
+    <resultMap id="BaseResultMap" type="com.yuanhaoran.entity.CartItem" >
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="product_id" property="productId" />
+        <result column="product_name" property="productName" />
+        <result column="image" property="image" />
+        <result column="price" property="price" />
+        <result column="quantity" property="quantity" />
+        <result column="sku_id" property="skuId" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 根据用户ID获取购物车商品列表 -->
+    <select id="selectByUserId" resultMap="BaseResultMap" parameterType="java.lang.Long">
+        SELECT * FROM cart_item WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <!-- 根据用户ID和商品ID获取购物车商品 -->
+    <select id="selectByUserIdAndProductId" resultMap="BaseResultMap">
+        SELECT * FROM cart_item WHERE user_id = #{userId} AND product_id = #{productId}
+    </select>
+
+    <!-- 根据用户ID获取购物车商品数量 -->
+    <select id="selectCountByUserId" resultType="java.lang.Integer" parameterType="java.lang.Long">
+        SELECT COUNT(*) FROM cart_item WHERE user_id = #{userId}
+    </select>
+
+    <!-- 根据用户ID删除购物车商品 -->
+    <delete id="deleteByUserId" parameterType="java.lang.Long">
+        DELETE FROM cart_item WHERE user_id = #{userId}
+    </delete>
+
+</mapper>

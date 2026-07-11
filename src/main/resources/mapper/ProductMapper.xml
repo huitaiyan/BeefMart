@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuanhaoran.mapper.ProductMapper">
+
+    <select id="selectByCategoryId" resultType="com.yuanhaoran.entity.Product">
+        SELECT * FROM product WHERE category_id = #{categoryId} AND status = 1 ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByKeyword" resultType="com.yuanhaoran.entity.Product">
+        SELECT * FROM product WHERE (name LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%')) AND status = 1 ORDER BY create_time DESC
+    </select>
+
+    <select id="selectProductPageCount" resultType="long">
+        SELECT COUNT(*) FROM product WHERE 1=1
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="part != null and part != ''">
+            AND part = #{part}
+        </if>
+        <if test="grade != null and grade != ''">
+            AND grade = #{grade}
+        </if>
+        <if test="showAll != null and showAll != true">
+            AND status = 1
+        </if>
+    </select>
+
+    <select id="selectProductPage" resultType="com.yuanhaoran.entity.Product">
+        SELECT * FROM product WHERE 1=1
+        <if test="categoryId != null">
+            AND category_id = #{categoryId}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%') OR description LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="part != null and part != ''">
+            AND part = #{part}
+        </if>
+        <if test="grade != null and grade != ''">
+            AND grade = #{grade}
+        </if>
+        <if test="showAll != null and showAll != true">
+            AND status = 1
+        </if>
+        <if test="sort != null and sort != '' and order != null and order != ''">
+            ORDER BY ${sort} ${order}
+        </if>
+        <if test="(sort == null or sort == '') or (order == null or order == '')">
+            ORDER BY create_time DESC
+        </if>
+        LIMIT #{page.size} OFFSET #{offset}
+    </select>
+
+    <select id="selectByPart" resultType="com.yuanhaoran.entity.Product">
+        SELECT * FROM product WHERE part = #{part} AND status = 1 ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByGrade" resultType="com.yuanhaoran.entity.Product">
+        SELECT * FROM product WHERE grade = #{grade} AND status = 1 ORDER BY create_time DESC
+    </select>
+
+    <!-- 热门商品查询，根据购买数量从高到低排序 -->
+    <select id="selectHotProducts" resultType="com.yuanhaoran.entity.Product">
+        SELECT p.*, COALESCE(SUM(oi.quantity), 0) AS total_sold 
+        FROM product p
+        LEFT JOIN order_item oi ON p.id = oi.product_id
+        WHERE p.status = 1
+        GROUP BY p.id
+        ORDER BY total_sold DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 推荐商品查询，根据用户浏览历史的商品类型 -->
+    <select id="selectRecommendedProducts" resultType="com.yuanhaoran.entity.Product">
+        SELECT p.* 
+        FROM product p
+        LEFT JOIN (
+            SELECT p2.part 
+            FROM browse_history b
+            INNER JOIN product p2 ON b.product_id = p2.id
+            WHERE b.user_id = #{userId}
+            GROUP BY p2.part
+            ORDER BY COUNT(*) DESC
+            LIMIT 1
+        ) AS user_part ON p.part = user_part.part
+        WHERE p.status = 1
+        ORDER BY 
+            user_part.part DESC, -- 优先显示用户浏览过的类型
+            p.create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

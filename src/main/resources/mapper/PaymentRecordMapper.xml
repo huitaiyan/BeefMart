@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuanhaoran.mapper.PaymentRecordMapper">
+
+    <select id="selectByOrderId" resultType="com.yuanhaoran.entity.PaymentRecord">
+        SELECT * FROM payment_record WHERE order_id = #{orderId}
+    </select>
+
+    <select id="selectByPaymentNo" resultType="com.yuanhaoran.entity.PaymentRecord">
+        SELECT * FROM payment_record WHERE payment_no = #{paymentNo}
+    </select>
+
+    <select id="selectByTransactionId" resultType="com.yuanhaoran.entity.PaymentRecord">
+        SELECT * FROM payment_record WHERE transaction_id = #{transactionId}
+    </select>
+
+    <select id="selectByUserId" resultType="com.yuanhaoran.entity.PaymentRecord">
+        SELECT pr.* FROM payment_record pr
+        LEFT JOIN `order` o ON pr.order_id = o.id
+        WHERE o.user_id = #{userId}
+        ORDER BY pr.create_time DESC
+    </select>
+
+</mapper>

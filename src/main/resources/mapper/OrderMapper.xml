@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuanhaoran.mapper.OrderMapper">
+
+    <select id="selectByUserId" resultType="com.yuanhaoran.entity.Order">
+        SELECT * FROM `order` WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByOrderNo" resultType="com.yuanhaoran.entity.Order">
+        SELECT * FROM `order` WHERE order_no = #{orderNo}
+    </select>
+    
+    <select id="selectByOrderNoAndUserId" resultType="com.yuanhaoran.entity.Order">
+        SELECT * FROM `order` WHERE order_no = #{orderNo} AND user_id = #{userId}
+    </select>
+
+    <select id="selectUserOrderPage" resultType="com.yuanhaoran.entity.Order">
+        SELECT * FROM `order` WHERE user_id = #{userId}
+        AND (user_deleted IS NULL OR user_deleted = 0)
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAdminPage" resultType="com.yuanhaoran.entity.Order">
+        SELECT o.* FROM `order` o
+        LEFT JOIN user u ON o.user_id = u.id
+        WHERE 1=1
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND (o.order_no LIKE CONCAT('%', #{keyword}, '%') OR u.username LIKE CONCAT('%', #{keyword}, '%') OR o.consignee LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY o.create_time DESC
+    </select>
+
+</mapper>

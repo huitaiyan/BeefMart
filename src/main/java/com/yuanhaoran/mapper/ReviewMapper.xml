@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.yuanhaoran.mapper.ReviewMapper">
+    
+    <!-- 根据商品ID分页查询评价 -->
+    <select id="selectReviewsByProductId" resultType="com.yuanhaoran.vo.ReviewVO">
+        SELECT 
+            r.id, 
+            r.product_id as productId, 
+            r.user_id as userId, 
+            CASE WHEN r.is_anonymous = 1 THEN '匿名用户' ELSE u.username END as username, 
+            r.is_anonymous as isAnonymous, 
+            r.rating, 
+            r.content, 
+            r.image_urls as imageUrls, 
+            r.create_time as createTime
+        FROM 
+            review r
+        LEFT JOIN 
+            user u ON r.user_id = u.id
+        WHERE 
+            r.product_id = #{productId}
+        ORDER BY 
+            r.create_time DESC
+    </select>
+    
+    <!-- 根据订单ID和订单项ID查询评价 -->
+    <select id="selectByOrderAndItem" resultType="com.yuanhaoran.entity.Review">
+        SELECT 
+            *
+        FROM 
+            review
+        WHERE 
+            order_id = #{orderId} AND order_item_id = #{orderItemId}
+    </select>
+</mapper>

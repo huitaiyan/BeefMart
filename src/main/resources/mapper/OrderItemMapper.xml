@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuanhaoran.mapper.OrderItemMapper">
+
+    <select id="selectByOrderId" resultType="com.yuanhaoran.entity.OrderItem">
+        SELECT * FROM order_item WHERE order_id = #{orderId} ORDER BY id ASC
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO order_item (order_id, product_id, product_sku_id, product_name, sku_name, price, quantity, image)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId}, #{item.productId}, #{item.productSkuId}, #{item.productName}, #{item.skuName}, #{item.price}, #{item.quantity}, #{item.image})
+        </foreach>
+    </insert>
+
+    <!-- 协同过滤：买了A的人还买了B -->
+    <select id="selectCoPurchasedProducts" resultType="java.lang.Long">
+        SELECT oi2.product_id, COUNT(*) AS co_times
+        FROM order_item oi1
+        JOIN order_item oi2 ON oi1.order_id = oi2.order_id AND oi1.product_id != oi2.product_id
+        WHERE oi1.product_id IN
+        <foreach collection="productIds" item="pid" open="(" separator="," close=")">
+            #{pid}
+        </foreach>
+        AND oi2.product_id NOT IN
+        <foreach collection="productIds" item="pid" open="(" separator="," close=")">
+            #{pid}
+        </foreach>
+        GROUP BY oi2.product_id
+        ORDER BY co_times DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

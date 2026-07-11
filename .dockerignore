@@ -1,0 +1,15 @@
+target/
+.idea/
+.vscode/
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.git/
+*.log
+*.out
+uploads/avatars/*
+!uploads/avatars/.gitkeep
+app.log
+nohup.out
+startup.log
+startup-error.log

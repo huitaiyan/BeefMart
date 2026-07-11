@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.yuanhaoran.mapper.ReviewReplyMapper">
+    
+    <!-- 根据评价ID查询回复列表 -->
+    <select id="selectRepliesByReviewId" resultType="com.yuanhaoran.vo.ReviewVO$ReviewReplyVO">
+        SELECT 
+            rr.id, 
+            rr.review_id as reviewId, 
+            rr.user_id as userId, 
+            u.username, 
+            rr.content, 
+            rr.create_time as createTime
+        FROM 
+            review_reply rr
+        LEFT JOIN 
+            user u ON rr.user_id = u.id
+        WHERE 
+            rr.review_id = #{reviewId}
+        ORDER BY 
+            rr.create_time ASC
+    </select>
+</mapper>

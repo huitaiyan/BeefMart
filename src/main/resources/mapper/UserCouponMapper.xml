@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.yuanhaoran.mapper.UserCouponMapper" >
+    <resultMap id="BaseResultMap" type="com.yuanhaoran.entity.UserCoupon" >
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="coupon_id" property="couponId" />
+        <result column="coupon_name" property="couponName" />
+        <result column="type" property="type" />
+        <result column="amount" property="amount" />
+        <result column="discount" property="discount" />
+        <result column="min_spend" property="minSpend" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="expire_time" property="expireTime" />
+        <result column="scope_type" property="scopeType" />
+        <result column="product_id" property="productId" />
+        <result column="status" property="status" />
+        <result column="receive_time" property="receiveTime" />
+        <result column="use_time" property="useTime" />
+        <result column="order_id" property="orderId" />
+    </resultMap>
+
+    <sql id="Base_Column_List" >
+        id, user_id, coupon_id, coupon_name, type, amount, discount, min_spend, start_time, end_time, expire_time, scope_type, product_id, status, receive_time, use_time, order_id
+    </sql>
+
+    <select id="selectByUserId" resultMap="BaseResultMap" >
+        select
+        <include refid="Base_Column_List" />
+        from user_coupon
+        where user_id = #{userId}
+        order by receive_time desc
+    </select>
+
+    <select id="selectByUserIdAndStatus" resultMap="BaseResultMap" >
+        select
+        <include refid="Base_Column_List" />
+        from user_coupon
+        where user_id = #{userId}
+        and status = #{status}
+        order by receive_time desc
+    </select>
+
+    <select id="countByUserIdAndCouponId" resultType="int">
+        select count(1)
+        from user_coupon
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+    </select>
+
+    <select id="selectUnusedByUserIdAndCouponId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from user_coupon
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+          and status = 0
+        limit 1
+    </select>
+
+    <select id="selectLockedByUserIdAndCouponIdAndOrderId" resultMap="BaseResultMap">
+        select
+        <include refid="Base_Column_List" />
+        from user_coupon
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+          and status = 3
+          and order_id = #{orderId}
+        limit 1
+    </select>
+
+    <update id="markExpired">
+        update user_coupon
+        set status = 2
+        where user_id = #{userId}
+          and status in (0,3)
+          and expire_time &lt; #{now}
+    </update>
+
+    <update id="lockByUserIdAndCouponId">
+        update user_coupon
+        set status = 3,
+            order_id = #{orderId}
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+          and status = 0
+          and expire_time &gt;= #{now}
+    </update>
+
+    <update id="unlockByOrder">
+        update user_coupon
+        set status = case when expire_time &lt; #{now} then 2 else 0 end,
+            order_id = null
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+          and status = 3
+          and order_id = #{orderId}
+    </update>
+
+    <update id="consumeLockedByOrder">
+        update user_coupon
+        set status = 1,
+            use_time = #{useTime},
+            order_id = #{orderId}
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+          and status = 3
+          and order_id = #{orderId}
+          and expire_time &gt;= #{useTime}
+    </update>
+
+    <update id="consumeLockedByOrderAll">
+        update user_coupon
+        set status = 1,
+            use_time = #{useTime}
+        where user_id = #{userId}
+          and status = 3
+          and order_id = #{orderId}
+          and expire_time &gt;= #{useTime}
+    </update>
+
+    <update id="unlockByOrderAll">
+        update user_coupon
+        set status = case when expire_time &lt; #{now} then 2 else 0 end,
+            order_id = null
+        where user_id = #{userId}
+          and status = 3
+          and order_id = #{orderId}
+    </update>
+
+    <update id="consumeByUserIdAndCouponId">
+        update user_coupon
+        set status = 1,
+            use_time = #{useTime},
+            order_id = #{orderId}
+        where user_id = #{userId}
+          and coupon_id = #{couponId}
+          and status = 0
+          and expire_time &gt;= #{useTime}
+    </update>
+
+</mapper>

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.yuanhaoran.mapper.CouponMapper" >
+    <resultMap id="BaseResultMap" type="com.yuanhaoran.entity.Coupon" >
+        <id column="id" property="id" />
+        <result column="name" property="name" />
+        <result column="type" property="type" />
+        <result column="amount" property="amount" />
+        <result column="discount" property="discount" />
+        <result column="min_spend" property="minSpend" />
+        <result column="total_count" property="totalCount" />
+        <result column="received_count" property="receivedCount" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="valid_days" property="validDays" />
+        <result column="scope_type" property="scopeType" />
+        <result column="product_id" property="productId" />
+        <result column="status" property="status" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <sql id="Base_Column_List" >
+        id, name, type, amount, discount, min_spend, total_count, received_count, start_time, end_time, valid_days, scope_type, product_id, status, create_time, update_time
+    </sql>
+
+    <select id="selectAvailable" resultMap="BaseResultMap" >
+        select
+        <include refid="Base_Column_List" />
+        from coupon
+        where status = 1
+        and start_time &lt;= now()
+        and end_time &gt;= now()
+        and received_count &lt; total_count
+        order by create_time desc
+    </select>
+
+</mapper>

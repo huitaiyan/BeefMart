@@ -1,0 +1,114 @@
+# ======================== 服务器配置 ========================
+server:
+  port: 9999
+  servlet:
+    context-path: /api
+
+# ======================== 数据源配置 ========================
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/beef_sales_platform?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: your-db-username
+    password: your-db-password
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  mvc:
+    static-path-pattern: /**
+  web:
+    resources:
+      static-locations: file:./images/
+  security:
+    enabled: true
+  main:
+    allow-circular-references: true
+  application:
+    name: beef-sales-platform
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+    timeout: 5000ms
+    lettuce:
+      pool:
+        max-active: 8
+        max-idle: 8
+        min-idle: 0
+  elasticsearch:
+    uris: http://localhost:9200
+  data:
+    elasticsearch:
+      repositories:
+        enabled: false
+
+# ======================== MyBatis-Plus ========================
+mybatis-plus:
+  mapper-locations: classpath*:mapper/**/*.xml
+  type-aliases-package: com.yuanhaoran.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+# ======================== JWT ========================
+jwt:
+  secret: your-jwt-secret-at-least-32-characters
+  expire-hours: 2
+  header: Authorization
+
+# ======================== 支付宝配置（沙箱环境） ========================
+alipay:
+  app-id: your-alipay-app-id
+  app-private-key: your-alipay-app-private-key
+  alipay-public-key: your-alipay-public-key
+  notify-url: your-alipay-notify-url
+  return-url: http://localhost:8082/orders
+  sign-type: RSA2
+  charset: utf-8
+  format: JSON
+  gateway-url: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+
+# ======================== 头像上传 ========================
+avatar:
+  upload-path: ./uploads/avatars
+  base-url: /api/avatars
+
+# ======================== 图片路径 ========================
+images:
+  path: ./images
+
+# ======================== CORS ========================
+cors:
+  allowed-origins: http://localhost:8081,http://localhost:8082
+  allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+  allowed-headers: "*"
+  allow-credentials: true
+
+# ======================== 验证码 ========================
+verify:
+  code:
+    expiration: 300
+    length: 4
+
+# ======================== 阿里云 OSS ========================
+oss:
+  endpoint: https://oss-cn-beijing.aliyuncs.com
+  bucketName: your-bucket-name
+  region: cn-beijing
+  accessKeyId: your-access-key-id
+  accessKeySecret: your-access-key-secret
+
+# ======================== LLM 大模型 ========================
+llm:
+  provider: qwen
+  api-key: your-api-key
+  model: glm-5-1
+  temperature: 0.7
+  max-tokens: 1000
+  max-products: 10
+  connect-timeout: 10000
+  read-timeout: 30000

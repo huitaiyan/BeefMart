@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yuanhaoran.mapper.ProductSkuMapper">
+
+    <!-- 根据商品ID查询规格列表 -->
+    <select id="selectByProductId" resultType="com.yuanhaoran.entity.ProductSku">
+        SELECT * FROM product_sku WHERE product_id = #{productId}
+    </select>
+
+    <!-- 根据商品ID删除所有规格 -->
+    <delete id="deleteByProductId">
+        DELETE FROM product_sku WHERE product_id = #{productId}
+    </delete>
+
+    <!-- 批量插入规格 -->
+    <insert id="insertBatch">
+        INSERT INTO product_sku (
+            product_id, sku_name, price, stock, create_time, update_time
+        ) VALUES
+        <foreach collection="skus" item="sku" separator=",">
+            (
+                #{sku.productId}, #{sku.skuName}, #{sku.price}, #{sku.stock}, NOW(), NOW()
+            )
+        </foreach>
+    </insert>
+
+</mapper>
